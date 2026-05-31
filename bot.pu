@@ -1,0 +1,107 @@
+import asyncio
+from aiogram import Bot, Dispatcher, F
+from aiogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
+
+TOKEN = "8891199765:AAH0oDsOn15lXgANCYUcXAhUTDjGhpTfOWM"
+bot = Bot(token=TOKEN)
+dp = Dispatcher()
+
+def get_main_menu():
+    buttons = [
+        [InlineKeyboardButton(text="🏆 Пуш кубков", callback_query_data="push_trophies")],
+        [InlineKeyboardButton(text="⭐ Ранговый бой (Лиги)", callback_query_data="push_leagues")],
+        [InlineKeyboardButton(text="🔥 Прокачка праймов", callback_query_data="push_primes")],
+        [InlineKeyboardButton(text="🎯 Кастомные услуги", callback_query_data="custom_orders")],
+        [InlineKeyboardButton(text="👨‍💻 Поддержка / Заказ", callback_query_data="support_info")]
+    ]
+    return InlineKeyboardMarkup(inline_keyboard=buttons)
+
+def get_back_button():
+    return InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="⬅️ Назад в меню", callback_query_data="main_menu")]
+    ])
+
+@dp.message(F.text == "/start")
+async def start_cmd(message: Message):
+    text = (
+        "👋 Добро пожаловать в <b>kurkutov boost</b>!\n\n"
+        "Здесь вы можете ознакомиться с ценами и заказать качественный буст вашего аккаунта в Brawl Stars.\n\n"
+        "Выбирайте нужную услугу в меню ниже 👇"
+    )
+    await message.answer(text, parse_mode="HTML", reply_markup=get_main_menu())
+
+@dp.callback_query(F.data == "main_menu")
+async def process_main_menu(callback: CallbackQuery):
+    text = (
+        "👋 Добро пожаловать в <b>kurkutov boost</b>!\n\n"
+        "Здесь вы можете ознакомиться с ценами и заказать качественный буст вашего аккаунта в Brawl Stars.\n\n"
+        "Выбирайте нужную услугу в меню ниже 👇"
+    )
+    await callback.message.edit_text(text, parse_mode="HTML", reply_markup=get_main_menu())
+    await callback.answer()
+
+@dp.callback_query(F.data == "push_trophies")
+async def process_trophies(callback: CallbackQuery):
+    text = (
+        "🏆 <b>Цены на пуш кубков:</b>\n\n"
+        "• 25к кубков — 100 звёзд\n"
+        "• 35к кубков — 150 звёзд\n"
+        "• 40к кубков — 200 звёзд\n"
+        "• 50к кубков — 250 звёзд\n"
+        "• И так далее\n\n"
+        "Для заказа пишите владельцу: @BloodyJester"
+    )
+    await callback.message.edit_text(text, parse_mode="HTML", reply_markup=get_back_button())
+    await callback.answer()
+
+@dp.callback_query(F.data == "push_leagues")
+async def process_leagues(callback: CallbackQuery):
+    text = (
+        "⭐ <b>Цены на Ранговый бой (Лиги):</b>\n\n"
+        "• Эпическая — 100 звёзд\n"
+        "• Легендарная — 400 звёзд\n"
+        "• Мастер — 650 звёзд\n"
+        "• Про ранг — 1000 звёзд\n\n"
+        "Для заказа пишите владельцу: @BloodyJester"
+    )
+    await callback.message.edit_text(text, parse_mode="HTML", reply_markup=get_back_button())
+    await callback.answer()
+
+@dp.callback_query(F.data == "push_primes")
+async def process_primes(callback: CallbackQuery):
+    text = (
+        "🔥 <b>Цены на прокачку праймов:</b>\n\n"
+        "• Первый прайм — 25 звёзд\n"
+        "• Второй прайм — 50 звёзд\n"
+        "• Третий прайм — 150 звёзд\n\n"
+        "Для заказа пишите владельцу: @BloodyJester"
+    )
+    await callback.message.edit_text(text, parse_mode="HTML", reply_markup=get_back_button())
+    await callback.answer()
+
+@dp.callback_query(F.data == "custom_orders")
+async def process_custom(callback: CallbackQuery):
+    text = (
+        "🎯 <b>Индивидуальные услуги:</b>\n\n"
+        "Также делаю сбор кубков либо же определённое количество праймов на определённых бойцах.\n\n"
+        "💰 На эти услуги узнавать цену в личных сообщениях.\n\n"
+        "Владелец: @BloodyJester"
+    )
+    await callback.message.edit_text(text, parse_mode="HTML", reply_markup=get_back_button())
+    await callback.answer()
+
+@dp.callback_query(F.data == "support_info")
+async def process_support(callback: CallbackQuery):
+    text = (
+        "👨‍💻 <b>Связь с владельцем:</b>\n\n"
+        "По всем вопросам, для точного расчета или оформления заказа писать сюда:\n\n"
+        "👉 <b>Контакты:</b> @BloodyJester"
+    )
+    await callback.message.edit_text(text, parse_mode="HTML", reply_markup=get_back_button())
+    await callback.answer()
+
+async def main():
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
+    asyncio.run(main())
